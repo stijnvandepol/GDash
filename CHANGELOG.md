@@ -5,6 +5,30 @@ the format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+## 0.12.3 – 2026-12-29
+
+### Fixed
+
+- The Weather warnings widget works again. MeteoAlarm's feed, which also
+  keeps every past "no warnings" message, had grown past the 16 MB that
+  GDash reads. GDash now reads MeteoAlarm's list of current warnings (about
+  30 KB) and then only the warnings for the regions your widgets show.
+- A partly cloudy night shows a moon behind a cloud instead of a sun.
+- A Traffic widget that watches a distance from home shows one line for a
+  road with the same kind of fixed camera at several places, the nearest,
+  so one road no longer fills the list. The number under the list still
+  counts every camera.
+- The stop search of the Departures widget finds 's-Hertogenbosch when you
+  type "Den Bosch".
+
+### Security
+
+- GDash is built with Go 1.26.12 and golang.org/x/net 0.64.0, which fix five
+  flaws that GDash's code reaches (GO-2026-7037, GO-2026-7039, GO-2026-7049,
+  GO-2026-7051 and GO-2026-7052).
+- The web app is built with Vite 8.3.7, which fixes a critical flaw in the
+  build tool (GHSA-p4f5-76q4-ffq7). Vite is not part of GDash itself.
+
 ## 0.12.2 – 2026-11-18
 
 ### Security
