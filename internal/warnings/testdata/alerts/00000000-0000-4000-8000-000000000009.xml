@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>broken</identifier>
+  <status>Actual</status>
+  <msgType>Alert</msgType>
+  <info>
+    <onset>yesterday</onset>
+    <expires>tomorrow</expires>
+    <parameter><valueName>awareness_level</valueName><value>orange</value></parameter>
+    <area>
+      <areaDesc>Utrecht</areaDesc>
+    </area>
+  </info>
+</alert>

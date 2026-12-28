@@ -19,7 +19,7 @@ const (
 	// services; web/e2e/upstream.ts serves them.
 	testBuienradarPath = "/buienradar/data/raintext"
 	testOpenMeteoPath  = "/open-meteo/v1/forecast"
-	testMeteoAlarmPath = "/meteoalarm/api/v1/warnings/feeds-netherlands"
+	testMeteoAlarmPath = "/meteoalarm"
 	testSolarPath      = "/open-meteo-solar/v1/forecast"
 
 	// warningSeconds is how long a code orange or red warning stays over

@@ -37,39 +37,62 @@ function raintext(now: number): string {
   return SHOWER.map((value, i) => `${String(value).padStart(3, '0')}|${dutchClock.format(first + i * STEP_MS)}`).join('\r\n');
 }
 
-/** One CAP alert in MeteoAlarm's JSON shape, in English and Dutch. */
-function alert(id: string, area: [string, string], level: string, kind: string, texts: { en: string; nl: string }, onset: number, expires: number) {
-  const info = (language: string, headline: string) => ({
-    area: [{ areaDesc: area[0], geocode: [{ value: area[1], valueName: 'EMMA_ID' }] }],
-    event: headline,
-    headline,
-    language,
-    onset: new Date(onset).toISOString(),
-    expires: new Date(expires).toISOString(),
-    parameter: [
-      { value: level, valueName: 'awareness_level' },
-      { value: kind, valueName: 'awareness_type' },
-    ],
-  });
-  return {
-    alert: {
-      identifier: id,
-      info: [info('en-GB', texts.en), info('nl-NL', texts.nl)],
-      msgType: 'Alert',
-      sent: new Date(onset - HOUR_MS).toISOString(),
-      status: 'Actual',
-    },
-  };
+const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+interface Alert {
+  uuid: string;
+  id: string;
+  area: string;
+  emma: string;
+  level: string;
+  kind: string;
+  en: string;
+  nl: string;
+  onset: number;
+  expires: number;
 }
 
 /** An orange wind warning in effect and a yellow rain warning tonight for Noord-Brabant, and a red one for Zeeland. */
-function feed(now: number): unknown {
+function weatherAlerts(now: number): Alert[] {
+  const brabant = { area: 'Noord-Brabant', emma: 'NL013' };
+  return [
+    { ...brabant, uuid: '00000000-0000-4000-8000-000000000001', id: 'e2e-wind', level: '3; orange; Severe', kind: '1; Wind', en: 'Severe gusts of wind', nl: 'Zware windstoten', onset: now - HOUR_MS, expires: now + 6 * HOUR_MS },
+    { ...brabant, uuid: '00000000-0000-4000-8000-000000000002', id: 'e2e-rain', level: '2; yellow; Moderate', kind: '10; Rain', en: 'A lot of rain', nl: 'Veel regen', onset: now + 3 * HOUR_MS, expires: now + 9 * HOUR_MS },
+    { area: 'Zeeland', emma: 'NL010', uuid: '00000000-0000-4000-8000-000000000003', id: 'e2e-storm', level: '4; red; Extreme', kind: '3; Thunderstorm', en: 'Very heavy thunderstorms', nl: 'Zeer zware onweersbuien', onset: now - HOUR_MS, expires: now + 2 * HOUR_MS },
+  ];
+}
+
+const METEOALARM_ALERTS = '/api/v1/warnings/feeds-netherlands/';
+const named = (tag: string, name: string, value: string) => `<${tag}><valueName>${name}</valueName><value>${escapeXml(value)}</value></${tag}>`;
+
+/** MeteoAlarm's Atom list of the alerts, or one of them as a CAP document in English and Dutch. */
+function meteoAlarm(path: string, now: number): { type: string; body: string } | undefined {
+  const alerts = weatherAlerts(now);
+  if (path === '/feeds/meteoalarm-legacy-atom-netherlands') {
+    const entries = alerts.map(
+      (a) =>
+        `<entry>${named('cap:geocode', 'EMMA_ID', a.emma)}<cap:areaDesc>${a.area}</cap:areaDesc><cap:expires>${new Date(a.expires).toISOString()}</cap:expires>` +
+        `<cap:message_type>Alert</cap:message_type><cap:status>Actual</cap:status>` +
+        `<link type="application/cap+xml" href="https://feeds.meteoalarm.org${METEOALARM_ALERTS}${a.uuid}"/></entry>`,
+    );
+    return {
+      type: 'application/atom+xml',
+      body: `<feed xmlns="http://www.w3.org/2005/Atom" xmlns:cap="urn:oasis:names:tc:emergency:cap:1.2">${entries.join('')}</feed>`,
+    };
+  }
+  const alert = alerts.find((a) => path === METEOALARM_ALERTS + a.uuid);
+  if (!alert) return undefined;
+  const info = (language: string, text: string) =>
+    `<info><language>${language}</language><event>${escapeXml(text)}</event><onset>${new Date(alert.onset).toISOString()}</onset>` +
+    `<expires>${new Date(alert.expires).toISOString()}</expires><headline>${escapeXml(text)}</headline>` +
+    named('parameter', 'awareness_level', alert.level) +
+    named('parameter', 'awareness_type', alert.kind) +
+    `<area><areaDesc>${alert.area}</areaDesc>${named('geocode', 'EMMA_ID', alert.emma)}</area></info>`;
   return {
-    warnings: [
-      alert('e2e-wind', ['Noord-Brabant', 'NL013'], '3; orange; Severe', '1; Wind', { en: 'Severe gusts of wind', nl: 'Zware windstoten' }, now - HOUR_MS, now + 6 * HOUR_MS),
-      alert('e2e-rain', ['Noord-Brabant', 'NL013'], '2; yellow; Moderate', '10; Rain', { en: 'A lot of rain', nl: 'Veel regen' }, now + 3 * HOUR_MS, now + 9 * HOUR_MS),
-      alert('e2e-storm', ['Zeeland', 'NL010'], '4; red; Extreme', '3; Thunderstorm', { en: 'Very heavy thunderstorms', nl: 'Zeer zware onweersbuien' }, now - HOUR_MS, now + 2 * HOUR_MS),
-    ],
+    type: 'application/cap+xml',
+    body:
+      `<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2"><identifier>${alert.id}</identifier><sent>${new Date(alert.onset - HOUR_MS).toISOString()}</sent>` +
+      `<status>Actual</status><msgType>Alert</msgType>${info('en-GB', alert.en)}${info('nl-NL', alert.nl)}</alert>`,
   };
 }
 
@@ -78,8 +101,6 @@ export const NEWS_STAND_INS: Record<string, string[]> = {
   'nos-algemeen': ['Kitchen headline from the NOS stand-in', 'Second NOS stand-in headline'],
   tweakers: ['Study headline from the Tweakers stand-in', 'Second Tweakers stand-in headline'],
 };
-
-const escapeXml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 /** The RSS of a catalogue source, its headlines a few minutes old; GDash asks for it at /news/<id> (cmd/gdash/news.go). */
 function newsFeed(id: string, now: number): string | undefined {
@@ -220,7 +241,7 @@ function answer(path: string, now: number): { type: string; body: string } | und
   }
   if (path === '/buienradar/data/raintext') return { type: 'text/plain', body: raintext(now) };
   if (path === '/waste/afvalkalender.ics') return { type: 'text/calendar', body: wasteCalendar(now) };
-  if (path === '/meteoalarm/api/v1/warnings/feeds-netherlands') return { type: 'application/json', body: JSON.stringify(feed(now)) };
+  if (path.startsWith('/meteoalarm/')) return meteoAlarm(path.slice('/meteoalarm'.length), now);
   if (path === '/open-meteo-solar/v1/forecast') return { type: 'application/json', body: JSON.stringify(solarAnswer(now)) };
   return undefined;
 }

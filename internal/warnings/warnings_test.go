@@ -5,32 +5,51 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"os"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 )
 
-// testdata/feeds-netherlands.json is a small feed in the shape MeteoAlarm
-// served on 2026-10-13: the "no warnings" entry of a province, an orange
-// wind warning that replaced a yellow one (both still listed), a yellow rain
-// warning later today, a red one named only by area, an expired one, a
-// cancellation, an exercise and two entries that cannot be read.
-func recorded(t *testing.T) []byte {
+// testdata/atom.xml and testdata/alerts are a small list with its alerts in
+// the shape MeteoAlarm served on 2026-12-29: the "no warnings" entry of a
+// province, an orange wind warning that replaced a yellow one (both still
+// listed), a yellow rain warning later today, a red one named only by area,
+// an expired one, a cancellation, an exercise and one that cannot be read.
+// The server answers 404 for any other alert.
+func meteoAlarm(t *testing.T) (c Client, requested func() []string) {
 	t.Helper()
-	body, err := os.ReadFile("testdata/feeds-netherlands.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return body
+	var paths []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		paths = append(paths, r.URL.Path)
+		if !strings.HasPrefix(r.Header.Get("User-Agent"), "GDash") {
+			t.Errorf("user agent = %q", r.Header.Get("User-Agent"))
+		}
+		if accept := r.Header.Get("Accept"); accept != "*/*" {
+			t.Errorf("accept = %q; MeteoAlarm answers 406 to a named type", accept)
+		}
+		if r.URL.Path == listPath {
+			http.ServeFile(w, r, "testdata/atom.xml")
+			return
+		}
+		http.ServeFile(w, r, "testdata/alerts/"+strings.TrimPrefix(r.URL.Path, alertPath)+".xml")
+	}))
+	t.Cleanup(srv.Close)
+	c = Client{BaseURL: srv.URL, HTTP: srv.Client(), UserAgent: "GDash/test", Now: func() time.Time { return morning }}
+	return c, func() []string { return paths }
 }
 
 var morning = time.Date(2026, 10, 13, 10, 0, 0, 0, time.UTC)
 
 func TestFeedBecomesWarningsPerRegion(t *testing.T) {
-	got, err := parse(recorded(t), morning)
+	c, _ := meteoAlarm(t)
+	areas, err := c.ForRegions(context.Background(), []Query{{Region: "Noord-Brabant"}, {Region: "Limburg"}, {Region: "Zeeland"}, {Region: "Utrecht"}})
 	if err != nil {
 		t.Fatal(err)
+	}
+	got := map[string][]Warning{}
+	for region, area := range areas {
+		got[region] = area.Warnings
 	}
 	brabant := got["Noord-Brabant"]
 	if len(brabant) != 2 {
@@ -74,51 +93,83 @@ func TestWarningIsInEffectBetweenOnsetAndExpiry(t *testing.T) {
 	}
 }
 
-func TestAFeedThatIsNoFeedFails(t *testing.T) {
+func TestAListThatIsNoListFails(t *testing.T) {
 	for name, body := range map[string]string{
-		"not json":      "<html>",
-		"no warnings":   `{"error":"maintenance"}`,
-		"wrong type":    `{"warnings":"none"}`,
-		"truncated end": `{"warnings":[{"alert":`,
+		"empty":         "",
+		"a web page":    "<html><body>maintenance</body></html>",
+		"json":          `{"error":"maintenance"}`,
+		"truncated end": `<feed xmlns="http://www.w3.org/2005/Atom"><entry>`,
 	} {
-		if _, err := parse([]byte(body), morning); err == nil {
+		if _, err := listed([]byte(body), Regions, morning); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
 	}
-	got, err := parse([]byte(`{"warnings":[]}`), morning)
+	got, err := listed([]byte(`<feed xmlns="http://www.w3.org/2005/Atom"></feed>`), Regions, morning)
 	if err != nil || len(got) != 0 {
-		t.Fatalf("an empty list = %v, %v; want no warnings and no error", got, err)
+		t.Fatalf("an empty list = %v, %v; want no alerts and no error", got, err)
 	}
 }
 
-func TestClientReadsTheFeedOnceForAllRegions(t *testing.T) {
-	requests := 0
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		requests++
-		if !strings.HasPrefix(r.Header.Get("User-Agent"), "GDash") {
-			t.Errorf("user agent = %q", r.Header.Get("User-Agent"))
-		}
-		_, _ = w.Write(recorded(t))
-	}))
-	t.Cleanup(srv.Close)
-	c := Client{BaseURL: srv.URL, HTTP: srv.Client(), UserAgent: "GDash/test", Now: func() time.Time { return morning }}
-
-	got, err := c.ForRegions(context.Background(), []Query{{Here: true, Region: "Noord-Brabant"}, {Region: "Utrecht"}, {Region: "Zeeland"}})
+func TestClientReadsTheListOnceAndOnlyTheAlertsOfItsRegions(t *testing.T) {
+	c, requested := meteoAlarm(t)
+	got, err := c.ForRegions(context.Background(), []Query{{Here: true, Region: "Zeeland"}, {Region: "Zeeland"}, {Region: "Drenthe"}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if requests != 1 {
-		t.Fatalf("%d requests, want one", requests)
+	want := []string{listPath, alertPath + "00000000-0000-4000-8000-000000000005"}
+	if !slices.Equal(requested(), want) {
+		t.Fatalf("requests = %v, want the list and Zeeland's one alert", requested())
 	}
-	if here := got["here"]; here.Region != "Noord-Brabant" || len(here.Warnings) != 2 {
-		t.Errorf("here = %+v, want Noord-Brabant's two warnings", here)
+	if here := got["here"]; here.Region != "Zeeland" || len(here.Warnings) != 1 {
+		t.Errorf("here = %+v, want Zeeland's warning", here)
 	}
-	if encoded, err := json.Marshal(got["Utrecht"]); err != nil || string(encoded) != `{"region":"Utrecht","warnings":[]}` {
-		t.Errorf("Utrecht = %s, %v; want the region with an empty list", encoded, err)
+	if encoded, err := json.Marshal(got["Drenthe"]); err != nil || string(encoded) != `{"region":"Drenthe","warnings":[]}` {
+		t.Errorf("Drenthe = %s, %v; want the region with an empty list", encoded, err)
 	}
 
 	if _, err := c.ForRegions(context.Background(), []Query{{Region: "Atlantis"}}); err == nil {
 		t.Error("an unknown region was fetched")
+	}
+}
+
+// oneAlert is a list with one alert for Utrecht at href.
+func oneAlert(href string) string {
+	return `<feed xmlns="http://www.w3.org/2005/Atom" xmlns:cap="urn:oasis:names:tc:emergency:cap:1.2"><entry><cap:areaDesc>Utrecht</cap:areaDesc>` +
+		`<cap:status>Actual</cap:status><cap:message_type>Alert</cap:message_type><link type="application/cap+xml" href="` + href + `"/></entry></feed>`
+}
+
+func TestALinkOnlyGivesItsUUID(t *testing.T) {
+	const id = "25a6d8f4-0a76-4ee3-9295-1cd83109bea3"
+	got, err := listed([]byte(oneAlert("https://elsewhere.example/"+id)), Regions, morning)
+	if err != nil || !slices.Equal(got, []string{id}) {
+		t.Errorf("listed = %v, %v; want the UUID without its address", got, err)
+	}
+	for _, href := range []string{"https://elsewhere.example/admin", "https://elsewhere.example/" + id + "?a=1", ""} {
+		if got, err := listed([]byte(oneAlert(href)), Regions, morning); err != nil || len(got) != 0 {
+			t.Errorf("listed(%q) = %v, %v; want nothing", href, got, err)
+		}
+	}
+}
+
+func TestAnAlertThatIsGoneIsLeftOutAndAFailingOneIsAnError(t *testing.T) {
+	status := http.StatusNotFound
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == listPath {
+			_, _ = w.Write([]byte(oneAlert("https://feeds.meteoalarm.org" + alertPath + "25a6d8f4-0a76-4ee3-9295-1cd83109bea3")))
+			return
+		}
+		w.WriteHeader(status)
+	}))
+	t.Cleanup(srv.Close)
+	c := Client{BaseURL: srv.URL, HTTP: srv.Client(), Now: func() time.Time { return morning }}
+	got, err := c.ForRegions(context.Background(), []Query{{Region: "Utrecht"}})
+	if err != nil || len(got["Utrecht"].Warnings) != 0 {
+		t.Errorf("an alert that is gone = %+v, %v; want no warnings and no error", got, err)
+	}
+	// Saying all is calm would be wrong: the screen keeps its last warnings.
+	status = http.StatusInternalServerError
+	if _, err := c.ForRegions(context.Background(), []Query{{Region: "Utrecht"}}); err == nil {
+		t.Error("a failing alert was taken for no warnings")
 	}
 }
 

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>2.49.0.0.528.0.NL.20261013090000.bbbb-rain_1</identifier>
+  <sender>noreply@knmi.nl</sender>
+  <sent>2026-10-13T09:00:00+00:00</sent>
+  <status>Actual</status>
+  <msgType>Alert</msgType>
+  <scope>Public</scope>
+  <info>
+    <language>nl-NL</language>
+    <event>Matige regen</event>
+    <severity>Moderate</severity>
+    <onset>2026-10-13T18:00:00+00:00</onset>
+    <expires>2026-10-14T06:00:00+00:00</expires>
+    <headline>Code geel: veel regen</headline>
+    <parameter><valueName>awareness_level</valueName><value>2; yellow; Moderate</value></parameter>
+    <parameter><valueName>awareness_type</valueName><value>10; Rain</value></parameter>
+    <area>
+      <areaDesc>Noord-Brabant</areaDesc>
+      <geocode><valueName>EMMA_ID</valueName><value>NL013</value></geocode>
+    </area>
+  </info>
+  <info>
+    <language>en-GB</language>
+    <event>Moderate rain</event>
+    <severity>Moderate</severity>
+    <onset>2026-10-13T18:00:00+00:00</onset>
+    <expires>2026-10-14T06:00:00+00:00</expires>
+    <headline>Code yellow: heavy rain</headline>
+    <parameter><valueName>awareness_level</valueName><value>2; yellow; Moderate</value></parameter>
+    <parameter><valueName>awareness_type</valueName><value>10; Rain</value></parameter>
+    <area>
+      <areaDesc>Noord-Brabant</areaDesc>
+      <geocode><valueName>EMMA_ID</valueName><value>NL013</value></geocode>
+    </area>
+  </info>
+</alert>

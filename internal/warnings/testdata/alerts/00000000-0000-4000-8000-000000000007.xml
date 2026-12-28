@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes" ?>
+<alert xmlns="urn:oasis:names:tc:emergency:cap:1.2">
+  <identifier>2.49.0.0.528.0.NL.20261013090000.eeee-snow_2</identifier>
+  <sender>noreply@knmi.nl</sender>
+  <sent>2026-10-13T09:00:00+00:00</sent>
+  <status>Actual</status>
+  <msgType>Cancel</msgType>
+  <scope>Public</scope>
+  <info>
+    <language>en-GB</language>
+    <event>Moderate snow-ice</event>
+    <severity>Moderate</severity>
+    <onset>2026-10-13T03:00:00+00:00</onset>
+    <expires>2026-10-14T11:00:00+00:00</expires>
+    <headline>Cancelled</headline>
+    <parameter><valueName>awareness_level</valueName><value>2; yellow; Moderate</value></parameter>
+    <parameter><valueName>awareness_type</valueName><value>2; snow-ice</value></parameter>
+    <area>
+      <areaDesc>Utrecht</areaDesc>
+      <geocode><valueName>EMMA_ID</valueName><value>NL015</value></geocode>
+    </area>
+  </info>
+</alert>

@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:cap="urn:oasis:names:tc:emergency:cap:1.2">
+  <title>MeteoAlarm Netherlands</title>
+  <entry>
+    <cap:geocode><valueName>EMMA_ID</valueName><value>NL013</value></cap:geocode>
+    <cap:areaDesc>Noord-Brabant</cap:areaDesc>
+    <cap:event>Minor wind warning</cap:event>
+    <cap:expires>2026-10-14T23:59:59+02:00</cap:expires>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <link title="Noord-Brabant" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000001"/>
+  </entry>
+  <entry>
+    <cap:geocode><valueName>EMMA_ID</valueName><value>NL013</value></cap:geocode>
+    <cap:areaDesc>Noord-Brabant</cap:areaDesc>
+    <cap:event>Minor wind warning</cap:event>
+    <cap:expires>2026-10-14T23:59:59+02:00</cap:expires>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <link title="Noord-Brabant" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000001"/>
+  </entry>
+  <entry>
+    <cap:geocode><valueName>EMMA_ID</valueName><value>NL013</value></cap:geocode>
+    <cap:areaDesc>Noord-Brabant</cap:areaDesc>
+    <cap:event>Zware windstoten</cap:event>
+    <cap:expires>2026-10-13T22:00:00+00:00</cap:expires>
+    <cap:message_type>Update</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <link title="Noord-Brabant" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000002"/>
+  </entry>
+  <entry>
+    <cap:geocode><valueName>EMMA_ID</valueName><value>NL012</value></cap:geocode>
+    <cap:areaDesc>Limburg</cap:areaDesc>
+    <cap:event>Zware windstoten</cap:event>
+    <cap:expires>2026-10-13T22:00:00+00:00</cap:expires>
+    <cap:message_type>Update</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <link title="Limburg" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000002"/>
+  </entry>
+  <entry>
+    <cap:geocode><valueName>EMMA_ID</valueName><value>NL013</value></cap:geocode>
+    <cap:areaDesc>Noord-Brabant</cap:areaDesc>
+    <cap:event>Severe Wind</cap:event>
+    <cap:expires>2026-10-13T22:00:00+00:00</cap:expires>
+    <cap:message_type>Update</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <link title="Noord-Brabant" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000002"/>
+  </entry>
+  <entry>
+    <cap:geocode><valueName>EMMA_ID</valueName><value>NL012</value></cap:geocode>
+    <cap:areaDesc>Limburg</cap:areaDesc>
+    <cap:event>Severe Wind</cap:event>
+    <cap:expires>2026-10-13T22:00:00+00:00</cap:expires>
+    <cap:message_type>Update</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <link title="Limburg" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000002"/>
+  </entry>
+  <entry>
+    <cap:geocode><valueName>EMMA_ID</valueName><value>NL013</value></cap:geocode>
+    <cap:areaDesc>Noord-Brabant</cap:areaDesc>
+    <cap:event>Matige Wind</cap:event>
+    <cap:expires>2026-10-13T22:00:00+00:00</cap:expires>
+    <cap:message_type>Update</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <link title="Noord-Brabant" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000003"/>
+  </entry>
+  <entry>
+    <cap:geocode><valueName>EMMA_ID</valueName><value>NL013</value></cap:geocode>
+    <cap:areaDesc>Noord-Brabant</cap:areaDesc>
+    <cap:event>Matige regen</cap:event>
+    <cap:expires>2026-10-14T06:00:00+00:00</cap:expires>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <link title="Noord-Brabant" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000004"/>
+  </entry>
+  <entry>
+    <cap:geocode><valueName>EMMA_ID</valueName><value>NL013</value></cap:geocode>
+    <cap:areaDesc>Noord-Brabant</cap:areaDesc>
+    <cap:event>Moderate rain</cap:event>
+    <cap:expires>2026-10-14T06:00:00+00:00</cap:expires>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <link title="Noord-Brabant" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000004"/>
+  </entry>
+  <entry>
+    <cap:areaDesc>Zeeland</cap:areaDesc>
+    <cap:event>Extreme thunderstorm</cap:event>
+    <cap:expires>2026-10-13T20:00:00+00:00</cap:expires>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <link title="Zeeland" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000005"/>
+  </entry>
+  <entry>
+    <cap:geocode><valueName>EMMA_ID</valueName><value>NL015</value></cap:geocode>
+    <cap:areaDesc>Utrecht</cap:areaDesc>
+    <cap:event>Moderate fog</cap:event>
+    <cap:expires>2026-10-12T11:00:00+00:00</cap:expires>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <link title="Utrecht" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000006"/>
+  </entry>
+  <entry>
+    <cap:geocode><valueName>EMMA_ID</valueName><value>NL015</value></cap:geocode>
+    <cap:areaDesc>Utrecht</cap:areaDesc>
+    <cap:event>Moderate snow-ice</cap:event>
+    <cap:expires>2026-10-14T11:00:00+00:00</cap:expires>
+    <cap:message_type>Cancel</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <link title="Utrecht" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000007"/>
+  </entry>
+  <entry>
+    <cap:geocode><valueName>EMMA_ID</valueName><value>NL015</value></cap:geocode>
+    <cap:areaDesc>Utrecht</cap:areaDesc>
+    <cap:event>Exercise</cap:event>
+    <cap:expires>2026-10-14T11:00:00+00:00</cap:expires>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Exercise</cap:status>
+    <link title="Utrecht" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000008"/>
+  </entry>
+  <entry>
+    <cap:areaDesc>Utrecht</cap:areaDesc>
+    <cap:event></cap:event>
+    <cap:expires>tomorrow</cap:expires>
+    <cap:message_type>Alert</cap:message_type>
+    <cap:status>Actual</cap:status>
+    <link title="Utrecht" href="https://meteoalarm.org?region=NL" hreflang="en"/>
+    <link type="application/cap+xml" href="https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/00000000-0000-4000-8000-000000000009"/>
+  </entry>
+</feed>

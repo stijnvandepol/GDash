@@ -375,22 +375,24 @@ quarter it covers. Every 5 minutes it asks once per distinct place rounded to tw
 `User-Agent` that names GDash, and reads at most 64 KB. Buienradar's data is free for non-commercial use with a credit to
 buienradar.nl, which the widget shows.
 
-Weather warnings come from MeteoAlarm's feed of the Netherlands (`feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands`),
-which needs no key and holds the KNMI's CAP alerts. Every 15 minutes the server reads it once (at most 16 MB) and keeps,
-per land region (the twelve provinces and the Wadden Islands, matched by MeteoAlarm's `EMMA_ID` geocode or the area's
-name), the alerts with `status` `Actual` and `msgType` `Alert` or `Update` at awareness level 2 (yellow), 3 (orange) or 4
-(red) that have not expired. An update counts under the identifier of the first alert in its `references`, and the
-newest version wins. A widget without a region takes the region of the weather location by the nearest of a list of
-towns; outside the Netherlands it has no region and there is no entry for it. For widgets with `announce`, the server
-checks after every data change and every minute which code orange or red warnings came into effect, and posts each one
-once per identifier and level to every display for 300 seconds, with the code and region as the title and the KNMI's
-headline as the message (Dutch on a Dutch screen, else English). Warnings already in effect when the server starts, or
-when a region is first announced, are not posted. Each one is in the audit log as `weather_warning_announced`, by the
-actor `weather warning`.
+Weather warnings come from MeteoAlarm's list of the current alerts for the Netherlands
+(`feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-netherlands`), which needs no key and names the KNMI's CAP alerts.
+Every 15 minutes the server reads it once (at most 8 MB), then each alert for a region that a widget shows, at
+`feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands/<uuid>` (at most 2 MB each and 200 in all), and keeps, per land
+region (the twelve provinces and the Wadden Islands, matched by MeteoAlarm's `EMMA_ID` geocode or the area's name), the
+alerts with `status` `Actual` and `msgType` `Alert` or `Update` at awareness level 2 (yellow), 3 (orange) or 4 (red)
+that have not expired. An update counts under the identifier of the first alert in its `references`, and the newest
+version wins. A widget without a region takes the region of the weather location by the nearest of a list of towns;
+outside the Netherlands it has no region and there is no entry for it. For widgets with `announce`, the server checks
+after every data change and every minute which code orange or red warnings came into effect, and posts each one once per
+identifier and level to every display for 300 seconds, with the code and region as the title and the KNMI's headline as
+the message (Dutch on a Dutch screen, else English). Warnings already in effect when the server starts, or when a region
+is first announced, are not posted. Each one is in the audit log as `weather_warning_announced`, by the actor `weather
+warning`.
 
 `GDASH_TEST_UPSTREAM`, for the end-to-end tests only, points Buienradar, Open-Meteo's rain and solar forecasts and
 MeteoAlarm at `<address>/buienradar/data/raintext`, `<address>/open-meteo/v1/forecast`,
-`<address>/open-meteo-solar/v1/forecast` and `<address>/meteoalarm/api/v1/warnings/feeds-netherlands`, and the ANWB,
+`<address>/open-meteo-solar/v1/forecast` and `<address>/meteoalarm` (with MeteoAlarm's own paths under it), and the ANWB,
 Overpass and the KNMI at `<address>/anwb/traffic`, `<address>/overpass/api/interpreter` and `<address>/knmi/edr`; the
 server refuses an address that is not on the loopback address.
 
