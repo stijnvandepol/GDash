@@ -1,0 +1,28 @@
+# Asks the public sources of the widgets once a day, with the server's own
+# clients: the tests in ci.yml use recorded answers and cannot tell that a
+# source moved, changed or outgrew a limit. A failure mails whoever last
+# changed the schedule; it does not block a release.
+# Actions are pinned to commit SHAs.
+name: Live sources
+
+on:
+  schedule:
+    # By day in the Netherlands, when buses run and prices are published.
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sources:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+      - run: go test -tags live -run TestLive -count=1 -v ./cmd/gdash ./internal/warnings

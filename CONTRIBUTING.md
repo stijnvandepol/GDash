@@ -56,6 +56,16 @@ whole history; the exact commands are in
 [.github/workflows/ci.yml](.github/workflows/ci.yml) and in the "Project
 specifics" section of [CODE_GUIDELINES.md](CODE_GUIDELINES.md).
 
+### Live sources
+
+The tests above use recorded answers, so they cannot tell that a public
+source changed. [.github/workflows/live-sources.yml](.github/workflows/live-sources.yml)
+asks the real ones every morning. To do the same on your computer:
+
+```bash
+go test -tags live -run TestLive -count=1 -v ./cmd/gdash ./internal/warnings
+```
+
 ### Browser tests
 
 The Playwright tests start the built binary on `127.0.0.1:8435` with a
