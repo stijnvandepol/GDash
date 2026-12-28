@@ -6,6 +6,7 @@ describe('iconFor', () => {
     expect(iconFor(0)).toBe('sun');
     expect(iconFor(0, false)).toBe('moon');
     expect(iconFor(2)).toBe('partly');
+    expect(iconFor(1, false)).toBe('partly-night');
     expect(iconFor(3)).toBe('cloud');
     expect(iconFor(48)).toBe('fog');
     expect(iconFor(53)).toBe('drizzle');

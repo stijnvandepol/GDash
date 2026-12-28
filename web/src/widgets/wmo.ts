@@ -137,12 +137,12 @@ export function describeWeather(code: number, language: Language): string | unde
 }
 
 /** The icon groups WeatherIcon draws. */
-export type IconKind = 'sun' | 'moon' | 'partly' | 'cloud' | 'fog' | 'drizzle' | 'rain' | 'snow' | 'thunder';
+export type IconKind = 'sun' | 'moon' | 'partly' | 'partly-night' | 'cloud' | 'fog' | 'drizzle' | 'rain' | 'snow' | 'thunder';
 
 /** The icon for a WMO code; a clear night gets a moon. Unknown codes get a cloud. */
 export function iconFor(code: number, day = true): IconKind {
   if (code === 0) return day ? 'sun' : 'moon';
-  if (code === 1 || code === 2) return 'partly';
+  if (code === 1 || code === 2) return day ? 'partly' : 'partly-night';
   if (code === 45 || code === 48) return 'fog';
   if (code >= 51 && code <= 57) return 'drizzle';
   if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return 'rain';
