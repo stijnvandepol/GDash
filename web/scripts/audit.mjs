@@ -1,17 +1,12 @@
 // Runs npm audit and fails on an advisory of high or critical severity,
 // except the ones accepted below. npm audit has no such list of its own, and
 // an advisory without a fixed version would otherwise keep CI red until the
-// package's author releases one. Every entry says why it is accepted; remove
-// it when a fixed version exists.
+// package's author releases one. An entry is the advisory's ID with
+// the package's name, under a comment that says why it is accepted; remove it
+// when a fixed version exists.
 import { execFileSync } from 'node:child_process';
 
-const ACCEPTED = {
-  // picomatch <= 4.0.7, ReDoS on a crafted glob; no fixed version (checked
-  // 18 November 2026). It only matches the globs of vite, vitest and
-  // svelte-check at build time, which come from this repository, and is not
-  // in the built web interface.
-  'GHSA-fc5q-39xc-vjpf': 'picomatch',
-};
+const ACCEPTED = {};
 const SEVERE = ['high', 'critical'];
 
 let output;
