@@ -53,11 +53,15 @@ type entry struct {
 	tokens []string
 }
 
+// everydayNames turns what people call a town into the name OVapi lists it
+// under. The Hague needs none: OVapi calls it Den Haag.
+var everydayNames = strings.NewReplacer("den bosch", "hertogenbosch")
+
 // Search returns the stops whose name contains every word of query, best
 // matches first: words that start a word of the name come before words
 // found in the middle. It fails only when no list has ever been loaded.
 func (d *Directory) Search(ctx context.Context, query string) ([]Stop, error) {
-	words := strings.Fields(strings.ToLower(query))
+	words := strings.Fields(everydayNames.Replace(strings.ToLower(query)))
 	if len(words) == 0 {
 		return []Stop{}, nil
 	}

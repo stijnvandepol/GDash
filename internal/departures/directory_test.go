@@ -48,6 +48,7 @@ func TestSearchFindsEveryWordAndRanksWordStartsFirst(t *testing.T) {
 		{"a4", "Utrecht, CS Jaarbeurszijde"},
 		{"a5", "Utrecht, CS Centrumzijde"},
 		{"a6", "Utrecht, Station Overvecht (Perron B)"},
+		{"a7", "'s-Hertogenbosch, Centraal Station (J)"},
 	}}
 	d := newDirectory(lister, &now)
 
@@ -58,6 +59,7 @@ func TestSearchFindsEveryWordAndRanksWordStartsFirst(t *testing.T) {
 		{"utr cs", "Utrecht, CS Centrumzijde | Utrecht, CS Jaarbeurszijde"},
 		{"station utrecht", "Utrecht, Station Overvecht (Perron B)"},
 		{"  overvecht ", "Utrecht, Station Overvecht (Perron B)"},
+		{"Den Bosch Centraal", "'s-Hertogenbosch, Centraal Station (J)"},
 		{"nothing like this", ""},
 		{"   ", ""},
 	}
