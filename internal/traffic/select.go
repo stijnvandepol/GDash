@@ -114,7 +114,32 @@ func pickCameras(all []Camera, q Query, home *Point) ([]CameraItem, int) {
 		return cmp.Or(cmp.Compare(a.DistanceKm, b.DistanceKm), strings.Compare(a.Road, b.Road),
 			cmp.Compare(a.Hectometre, b.Hectometre), strings.Compare(a.Name, b.Name))
 	})
-	return found[:min(len(found), MaxItems)], len(found)
+	count := len(found)
+	if q.NearHome() {
+		found = distinctCameras(found)
+	}
+	return found[:min(len(found), MaxItems)], count
+}
+
+// distinctCameras keeps the nearest of the cameras on a road that a line on
+// the screen could only tell apart by their distance, so one road with a
+// camera at every crossing does not fill the widget. The count under the
+// lines still counts them all.
+func distinctCameras(sorted []CameraItem) []CameraItem {
+	seen := map[CameraItem]bool{}
+	return slices.DeleteFunc(sorted, func(item CameraItem) bool {
+		if item.Road == "" || item.Hectometre != 0 {
+			return false
+		}
+		item.DistanceKm = 0
+		if item.Kind != CameraSection {
+			// The screen names only average speed checks.
+			item.Name = ""
+		}
+		repeated := seen[item]
+		seen[item] = true
+		return repeated
+	})
 }
 
 // withinRadius reports whether any of the points is within radiusKm of

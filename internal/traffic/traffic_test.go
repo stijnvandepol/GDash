@@ -188,6 +188,19 @@ func TestSelectCameras(t *testing.T) {
 	if near.CameraCount != 2 || near.Cameras[0].DistanceKm > near.Cameras[1].DistanceKm {
 		t.Errorf("cameras near Born, nearest first = %+v", near.Cameras)
 	}
+	// Four cameras along one road read the same but for their distance: only
+	// the nearest gets a line, and the count keeps them all. One with another
+	// limit, and those without a road, are told apart.
+	var along []Camera
+	for i := range 4 {
+		along = append(along, Camera{Kind: CameraFixed, Roads: []string{"N329"}, Latitude: 51.04 + float64(i)/1000, Longitude: 5.83})
+	}
+	along = append(along, Camera{Kind: CameraFixed, Roads: []string{"N329"}, MaxSpeed: 80, Latitude: 51.045, Longitude: 5.83},
+		Camera{Kind: CameraFixed, Latitude: 51.046, Longitude: 5.83}, Camera{Kind: CameraFixed, Latitude: 51.047, Longitude: 5.83})
+	one := Select(Sources{Cameras: along, CamerasLoaded: true}, Query{RadiusKm: 5}, born, recordedAt)
+	if one.CameraCount != 7 || len(one.Cameras) != 4 || one.Cameras[0].DistanceKm > one.Cameras[1].DistanceKm {
+		t.Errorf("cameras along one road = %d in %+v, want the nearest of the four and the three others", one.CameraCount, one.Cameras)
+	}
 	notLoaded := Select(Sources{}, Query{Roads: []string{"A2"}}, nil, recordedAt)
 	if notLoaded.Cameras != nil {
 		t.Errorf("cameras before the list is loaded = %+v", notLoaded.Cameras)
