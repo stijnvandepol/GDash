@@ -5,6 +5,8 @@ the format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+## 0.13.0 – 2026-12-29
+
 ### Added
 
 - An **Energy (Homey)** widget: the power your home uses, takes from or
