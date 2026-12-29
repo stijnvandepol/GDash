@@ -83,21 +83,21 @@
         <h3 class="group-label">{group.label}</h3>
         <ul>
           {#each group.items as item (item.key)}
-            <li>
-              <button
-                type="button"
-                class="item"
-                aria-labelledby="palette-{item.key}-name"
-                aria-describedby={item.description ? `palette-${item.key}-text` : undefined}
-                onclick={() => add(item)}
-              >
-                <span class="glyph"><Icon name={item.icon} size={18} /></span>
-                <span class="text">
-                  <span class="name" id="palette-{item.key}-name">{item.label}</span>
-                  {#if item.description}<span class="description" id="palette-{item.key}-text">{item.description}</span>{/if}
-                </span>
-                <span class="plus" aria-hidden="true">+</span>
-              </button>
+            <!-- The button holds only the name, so its visible text is its name; it spans the row. -->
+            <li class="row">
+              <span class="glyph"><Icon name={item.icon} size={18} /></span>
+              <div class="text">
+                <button
+                  type="button"
+                  class="item"
+                  aria-describedby={item.description ? `palette-${item.key}-text` : undefined}
+                  onclick={() => add(item)}
+                >
+                  <span class="name">{item.label}</span>
+                </button>
+                {#if item.description}<span class="description" id="palette-{item.key}-text">{item.description}</span>{/if}
+              </div>
+              <span class="plus" aria-hidden="true">+</span>
             </li>
           {/each}
         </ul>
@@ -159,25 +159,51 @@
     padding: 0;
     display: grid;
   }
-  .item {
+  .row {
+    position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--s-3);
-    width: 100%;
     min-height: 52px;
     padding: var(--s-2);
+    border-radius: var(--r-md);
+  }
+  .item {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    padding: 0;
+    border: 0;
     background: none;
     color: var(--text);
-    border-radius: var(--r-md);
-    text-align: left;
     font-weight: 400;
+    line-height: inherit;
+    text-align: left;
+  }
+  /* The whole row is the button. */
+  .item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r-md);
+  }
+  .item:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .item:focus-visible::after {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
   }
   .item:hover:not(:disabled) {
+    background: none;
+  }
+  .row:hover {
     background: var(--neutral-soft);
   }
-  .item:hover .glyph,
-  .item:focus-visible .glyph {
+  .row:hover .glyph,
+  .row:focus-within .glyph {
     border-color: var(--border-strong);
     color: var(--text);
   }
@@ -212,8 +238,8 @@
     font-family: var(--mono);
     padding-right: var(--s-1);
   }
-  .item:hover .plus,
-  .item:focus-visible .plus {
+  .row:hover .plus,
+  .row:focus-within .plus {
     color: var(--focus);
   }
   .empty {
