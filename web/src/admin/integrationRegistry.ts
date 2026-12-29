@@ -1,6 +1,6 @@
 import type { Component } from 'svelte';
 import { api, type Settings } from './api';
-import { describeSnapshot, isSnapshotLate } from './homey';
+import { describeSnapshot, homeyStatus, isSnapshotLate } from './homey';
 import { isPushLate } from './customSources';
 import {
   NOT_SET_UP,
@@ -226,8 +226,8 @@ const SERVICES: Integration[] = [
   {
     id: 'homey',
     name: 'Homey',
-    description: 'Device values and who is home, from a Homey Pro of any year, for the Homey and Who’s home widgets',
-    keywords: 'athom homeyscript presence',
+    description: 'Device values, who is home and the energy of your home, from a Homey Pro of any year, for the Homey, Who’s home and Energy widgets',
+    keywords: 'athom homeyscript presence energy power solar smart meter',
     category: 'home',
     icon: 'people',
     tags: ['local', 'push'],
@@ -240,12 +240,12 @@ const SERVICES: Integration[] = [
         const at = status['homey.snapshot']?.updatedAt;
         return { kind: isSnapshotLate(at) ? 'problem' : 'connected', detail: describeSnapshot(at) };
       }
-      return sourceState(status['homey.default'] ?? status['homey.users'], NOT_FETCHED);
+      return sourceState(homeyStatus(status), NOT_FETCHED);
     },
     panel: (ctx) =>
       view(HomeySetting, {
         connection: ctx.settings.homey,
-        status: ctx.settings.homey?.mode === 'push' ? ctx.status['homey.snapshot'] : (ctx.status['homey.default'] ?? ctx.status['homey.users']),
+        status: ctx.settings.homey?.mode === 'push' ? ctx.status['homey.snapshot'] : homeyStatus(ctx.status),
         onchanged: ctx.onchanged,
         onmanagetokens: () => ctx.onopen('apitokens'),
         onerror: ctx.onerror,

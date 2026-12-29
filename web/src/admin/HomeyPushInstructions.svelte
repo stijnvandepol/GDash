@@ -38,7 +38,7 @@
   {/if}
   <CopyText label="HomeyScript" text={script} />
   <p class="small muted">
-    The script sends every device and who is home to <span class="mono">{url}</span>, with PUT and the API token.
+    The script sends every device, who is home and the power in use to <span class="mono">{url}</span>, with PUT and the API token.
     HomeyScript can do anything on your Homey, and the token sits in the script: use a token for this script alone,
     so you can revoke it without touching anything else. Not every Homey version lets a script read who is home; the
     script then sends the devices only.

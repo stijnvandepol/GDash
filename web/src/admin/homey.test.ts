@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { capabilityChoices, describeSnapshot, homeyScript, initials, isSnapshotLate, presenceUsers, snapshotURL } from './homey';
+import type { SourceStatus } from './api';
+import { capabilityChoices, describeSnapshot, homeyScript, homeyStatus, initials, isSnapshotLate, presenceUsers, snapshotURL } from './homey';
 
 describe('initials', () => {
   it('takes the first and last word, or two letters of one', () => {
@@ -47,6 +48,29 @@ describe('the HomeyScript', () => {
     expect(script).toContain('body.error.message');
   });
 
+  it('sends the live energy totals, and the rest without them', async () => {
+    const AsyncFunction = Object.getPrototypeOf(async () => {}).constructor;
+    const run = async (energy: unknown) => {
+      let sent: Record<string, unknown> = {};
+      const homey = {
+        devices: { getDevices: async () => ({ d1: { id: 'd1', name: 'Powerwall', class: 'battery', capabilitiesObj: {} } }) },
+        zones: { getZones: async () => ({}) },
+        users: { getUsers: async () => ({}) },
+        energy,
+      };
+      await new AsyncFunction('Homey', 'fetch', script)(homey, async (_url: string, init: { body: string }) => {
+        sent = JSON.parse(init.body);
+        return { ok: true };
+      });
+      return sent;
+    };
+    const report = { totalCumulative: { W: 430 }, totalGenerated: { W: null }, totalConsumed: { W: 90 } };
+    expect((await run({ getLiveReport: async () => report })).energy).toEqual({ gridW: 430, solarW: null, devicesW: 90, battery: true });
+    const without = await run(undefined);
+    expect(without.energy).toBeNull();
+    expect(without.devices).toHaveLength(1);
+  });
+
   it('stays clear of syntax an older Homey may not know', () => {
     expect(script).not.toContain('?.');
     expect(script).not.toContain('??');
@@ -63,5 +87,14 @@ describe('describeSnapshot', () => {
     expect(isSnapshotLate(at, after(180))).toBe(false);
     expect(isSnapshotLate(at, after(181))).toBe(true);
     expect(describeSnapshot(at, after(240))).toContain('late');
+  });
+});
+describe('homeyStatus', () => {
+  it('reports the data that fails before the data that works', () => {
+    const fine = { failing: false } as SourceStatus;
+    const failing = { failing: true } as SourceStatus;
+    expect(homeyStatus({ 'homey.default': fine, 'homey.energy': failing })).toBe(failing);
+    expect(homeyStatus({ 'homey.users': fine })).toBe(fine);
+    expect(homeyStatus({})).toBeUndefined();
   });
 });

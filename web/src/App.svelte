@@ -34,6 +34,7 @@
   import Photos from './widgets/Photos.svelte';
   import HomeAssistant from './widgets/HomeAssistant.svelte';
   import Homey from './widgets/Homey.svelte';
+  import HomeyEnergy from './widgets/HomeyEnergy.svelte';
   import HomeyPresence from './widgets/HomeyPresence.svelte';
   import Traffic from './widgets/Traffic.svelte';
   import Departures from './widgets/Departures.svelte';
@@ -228,6 +229,8 @@
               <HomeAssistant entry={widget.source ? display.snapshot?.data[widget.source] : undefined} settings={widget.settings} />
             {:else if widget.type === 'homey'}
               <Homey entry={widget.source ? display.snapshot?.data[widget.source] : undefined} settings={widget.settings} />
+            {:else if widget.type === 'homeyenergy'}
+              <HomeyEnergy entry={widget.source ? display.snapshot?.data[widget.source] : undefined} />
             {:else if widget.type === 'homeypresence'}
               <HomeyPresence entry={widget.source ? display.snapshot?.data[widget.source] : undefined} key="{dashboard.id}/{widget.id}" />
             {:else if widget.type === 'departures'}

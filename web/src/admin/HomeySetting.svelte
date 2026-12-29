@@ -149,8 +149,8 @@
       </div>
     {:else}
       <p class="small muted">
-        In the Homey web app, under Settings, API Keys, make a key with View devices and View zones, and View users for
-        who is home; GDash stores it encrypted and never shows it again.
+        In the Homey web app, under Settings, API Keys, make a key with View devices and View zones, View users for
+        who is home, and the permission to view energy for the Energy widget; GDash stores it encrypted and never shows it again.
       </p>
       <form onsubmit={connect}>
         <label>

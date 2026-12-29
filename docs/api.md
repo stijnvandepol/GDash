@@ -322,7 +322,9 @@ widgets. GDash tries the connection before storing it (`/api/manager/zones/zone`
 must answer as Homey's local Web API does), stores address and key encrypted together, never returns or logs the
 key, sends it as `Authorization: Bearer`, and follows no redirects. It only reads: once a minute it asks
 `/api/manager/devices/device` when a Homey widget shows a value and `/api/manager/users/user` when a Who's home widget
-looks for someone, one request each, and keeps only what the widgets show, at most 40 values and 20 users. Homey
+looks for someone, one request each, and keeps only what the widgets show, at most 40 values and 20 users. For an
+Energy widget it asks `/api/manager/energy/live` and `/api/manager/energy/report/day?date=<today>`, which need the
+`homey.energy.readonly` permission; a Homey that does not know the second gives the power without the day. Homey
 Cloud and Homey Bridge, which only offer OAuth through Athom's cloud, are not supported.
 
 A Homey without API keys, such as a Homey Pro (Early 2019), sends its data instead: `PUT /api/homey` with
@@ -336,7 +338,8 @@ curl -X PUT http://gdash.local:8420/api/homey/snapshot \
   -d '{"at": "2026-10-13T08:00:00Z",
        "devices": [{"id": "5f2c…", "name": "Thermostat", "zone": "Kitchen", "available": true,
                     "caps": {"measure_temperature": {"title": "Temperature", "value": 21.5, "units": "°C"}}}],
-       "users": [{"id": "9a1b…", "name": "Anna", "present": true, "asleep": false}]}'
+       "users": [{"id": "9a1b…", "name": "Anna", "present": true, "asleep": false}],
+       "energy": {"gridW": 430, "solarW": 470, "devicesW": 450, "battery": false}}'
 ```
 
 It takes an API token or an admin session, like announcements (with the same cross-site protection), and answers
@@ -346,9 +349,9 @@ within 5 seconds of the last accepted snapshot (a refused one does not count). T
 device or user with an ID that is not letters, digits and dashes (at most 64), or repeated, is left out, as is a
 capability whose ID is not one Homey uses; texts are cut to 200 characters, a value that is not a number, boolean
 or text becomes `null`, a device that is not `available` shows no values, and only the first 500 devices, 64
-capabilities per device (by ID) and 50 users are kept; `at` is ignored. The last snapshot is kept whole, also on
+capabilities per device (by ID) and 50 users are kept; `at` is ignored. `energy` may be left out or `null`, as may each of its numbers. The last snapshot is kept whole, also on
 disk, so a restart shows it until the next one; `GET /api/homey/capabilities` and `/users` answer from it
-(`409 nothing_received` before the first), and screens get `homey.default` and `homey.presence` from it in the
+(`409 nothing_received` before the first), and screens get `homey.default`, `homey.presence` and `homey.energy` from it in the
 same form and narrowed the same way as with a connection. Its entries count as current for three minutes.
 Snapshots are not audited.
 
@@ -430,7 +433,7 @@ widget for them:
 
 - waste `waste.default`, energy price `energyprice.nl`, solar `solar.default`, fuel `fuel.default`
 - holidays `holidays.nl`, rain `rain.default`, weather warnings `warnings.default`, P2000 `p2000.default`
-- Homey `homey.default` (values) and `homey.users` (who is home)
+- Homey `homey.default` (values), `homey.users` (who is home) and `homey.energy` (electricity)
 - the albums `photos.immich` and `photos.synology`
 - Now playing `nowplaying.default`, which GDash pushes itself from the Cast devices
 - custom sources `custom.source.<id>`; a pushed custom source is there from the start, as it is never fetched
@@ -706,6 +709,7 @@ allows, overlaps another, lacks a required setting, or has a setting its type do
 | `holidays` | 6x4 | `holidays.nl` | `region`: `north`, `middle` (default) or `south`, `show`: `both` (default), `school` or `public`, `maxItems`: 1 to 20, default 5 |
 | `homeassistant` | 4x3 | `homeassistant.default` | `entities`: 1 to 8 entity IDs such as `sensor.living_room_temperature` (required) |
 | `homey` | 4x3 | `homey.default` | `capabilities`: 1 to 8 keys `<device id>/<capability id>` such as `5f2c…/measure_temperature`, from the search (required) |
+| `homeyenergy` | 5x4 | `homey.energy` | none |
 | `homeypresence` | 4x3 | `homey.presence` | `users`: 1 to 8 `{id, label}`, a Homey user's `id` and a label of 1 to 12 characters on one line, such as initials (required); screens receive this widget without its users, only with `title` and `hideTitle` |
 | `departures` | 6x4 | `departures.default` | `stop`: a stop area code such as `utrcsw`, from the stop search (required), `stopName`: 1 to 100 characters, shown as the title, `maxItems`: 1 to 20 |
 | `rain` | 5x3 | `rain.default` | `place`: a place with `name`, `latitude` and `longitude`, default the weather location |
@@ -870,6 +874,12 @@ that its own widgets show to the same object without `key` and `zone`; a value H
 to the labels of its users who are home, in the widget's order: `{"hall/home": ["AV", "CS"]}`. A user Homey does not
 know as present (`false` or `null`) is left out. The server builds it for each screen from `homey.users`, which
 never reaches a screen, and sends the widget without its `users` setting, so a screen cannot tell who is away.
+
+**Homey energy data (`homey.energy`):** `{"gridW": 430, "solarW": 470, "homeW": 900, "today": {"importedKWh": 2.9, "exportedKWh": 0, "solarKWh": 2.1, "homeKWh": 5}}`.
+A value Homey does not have is left out. `gridW` is negative while the home sends power back. `homeW` is `gridW` plus
+`solarW`; it is left out with a home battery and without a smart meter, and then `devicesW`, the sum of the devices
+Homey measures, takes its place in the second case. `homeKWh` is imported − exported + solar + discharged − charged.
+`today` is absent for a Homey that sends snapshots.
 
 **stop:** `{"code": "utrcsw", "name": "Utrecht, CS Jaarbeurszijde"}`, a stop area of OVapi. The name includes the town.
 Codes that are not letters and digits only are not listed.

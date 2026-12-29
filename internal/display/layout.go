@@ -136,6 +136,7 @@ var WidgetTypes = withTitles(map[string]WidgetType{
 	"traffic":           trafficWidget,
 	"homey":             homeyWidget,
 	HomeyPresenceWidget: homeyPresenceWidget,
+	HomeyEnergyWidget:   homeyEnergyWidget,
 	CustomWidget:        customWidget,
 	CameraWidget:        cameraWidget,
 	NowPlayingWidget:    nowPlayingWidget,

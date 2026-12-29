@@ -64,6 +64,16 @@ func TestHomeyIsFetchedOnlyWhenShown(t *testing.T) {
 	}
 }
 
+func TestHomeyEnergyIsReadOnlyForItsWidget(t *testing.T) {
+	cfg := settings.Sources{Homey: &homey.Connection{URL: "http://192.168.1.20", Key: "made-up"}}
+	if _, ok := homeySources(t, cfg, homeyValues("d1/onoff"))[display.HomeyEnergySource]; ok {
+		t.Error("the energy is read without a widget that shows it; the key may lack the permission")
+	}
+	if got := homeySources(t, cfg, display.Widget{ID: "energy", Type: display.HomeyEnergyWidget}); len(got) != 1 || got[display.HomeyEnergySource].Fetch == nil {
+		t.Errorf("sources for an Energy widget = %v, want the energy alone", got)
+	}
+}
+
 func TestHomeyKeysAreCapped(t *testing.T) {
 	cfg := settings.Sources{Homey: &homey.Connection{URL: "http://192.168.1.20", Key: "made-up"}}
 	// Six widgets of eight values each: more than the cap.
@@ -88,8 +98,8 @@ func TestHomeyThatSendsItsDataIsWaitedFor(t *testing.T) {
 	cfg := settings.Sources{HomeyPushed: true}
 	// Without widgets too: the editor lists values from the snapshot.
 	for _, got := range []map[string]datahub.Source{homeySources(t, cfg), homeySources(t, cfg, homeyValues("d1/onoff"), whoIsHome("u1"))} {
-		if len(got) != 3 {
-			t.Fatalf("sources = %v, want the snapshot, values and users", got)
+		if len(got) != 4 {
+			t.Fatalf("sources = %v, want the snapshot, values, users and energy", got)
 		}
 		for key, src := range got {
 			if src.Fetch != nil || src.FreshFor != 3*time.Minute {

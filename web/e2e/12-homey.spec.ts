@@ -25,6 +25,10 @@ const ANSWERS: Record<string, unknown> = {
       capabilitiesObj: { alarm_contact: { id: 'alarm_contact', type: 'boolean', title: 'Contact alarm', value: true, getable: true } },
     },
   },
+  '/api/manager/energy/live': { totalConsumed: { W: 450 }, totalGenerated: { W: 1470 }, totalCumulative: { W: -430 } },
+  '/api/manager/energy/report/day': {
+    electricity: { importedPeriod: 2.9, exportedPeriod: 0.6, generatedPeriod: 2.1, batteryChargedPeriod: 0, batteryDischargedPeriod: 0 },
+  },
   '/api/manager/users/user': {
     'u-anna': { id: 'u-anna', name: 'Anna de Vries', present: true },
     'u-bram': { id: 'u-bram', name: 'Bram', present: false },
@@ -38,7 +42,7 @@ let homeyUrl = '';
 
 test.beforeAll(async () => {
   homey = createServer((req, res) => {
-    const answer = ANSWERS[req.url ?? ''];
+    const answer = ANSWERS[(req.url ?? '').split('?')[0]!];
     if (req.headers.authorization !== `Bearer ${KEY}`) {
       res.writeHead(401).end();
     } else if (answer === undefined) {
@@ -107,6 +111,27 @@ test('a screen shows Homey values and only the people who are home', async ({ ad
   await expect(screen).not.toContainText('BR');
   const snapshot = await (await page.request.get('/api/dashboards/e2e-homey/preview')).text();
   for (const away of ['BR', 'DW', 'u-bram', 'u-dewi']) expect(snapshot).not.toContain(away);
+});
+
+test('a screen shows the energy of the home', async ({ adminPage: page }) => {
+  expect((await page.request.put('/api/settings/language', { data: { language: 'nl' } })).ok()).toBe(true);
+  const widgets = [
+    { id: 'large', type: 'homeyenergy', x: 0, y: 0, w: 9, h: 7 },
+    { id: 'small', type: 'homeyenergy', x: 9, y: 0, w: 5, h: 4 },
+  ];
+  const dashboard = await page.request.post('/api/dashboards', { data: { id: 'e2e-homey-energy', name: 'E2E Energy at home', widgets } });
+  expect(dashboard.status(), await dashboard.text()).toBe(201);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/preview/e2e-homey-energy');
+  const energy = page.locator('main.screen .energy');
+  await expect(energy.first()).toContainText('Huis nu', { timeout: 15_000 });
+  await expect(energy.first()).toContainText('1,0');
+  await expect(energy.first()).toContainText('4,4 kWh vandaag');
+  await expect(energy.first().getByRole('row')).toHaveText([/nu\s*vandaag/, /Van het net\s*0 W\s*2,9 kWh/, /Naar het net\s*430 W\s*0,6 kWh/, /Zon\s*1,5 kW\s*2,1 kWh/]);
+  for (const tile of await energy.all()) {
+    expect(await tile.evaluate((el) => el.scrollHeight <= el.parentElement!.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  }
+  await page.screenshot({ path: 'test-results/screens/homey-energy.png' });
 });
 
 test('the editor finds Homey values and people', async ({ adminPage: page }) => {

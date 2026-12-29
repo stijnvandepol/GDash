@@ -16,6 +16,7 @@ export type Source =
   | 'homeassistant'
   | 'homey'
   | 'homeypresence'
+  | 'homeyenergy'
   | 'departures'
   | 'fuel'
   | 'rain'
@@ -45,6 +46,8 @@ const TEXTS: Record<Source, { notSetUp: TextKey; failed: TextKey; loading: TextK
   homey: { notSetUp: 'homeyNotSetUp', failed: 'homeyFailed', loading: 'homeyLoading' },
   // Who is home comes from Homey's users, which the API key may not read.
   homeypresence: { notSetUp: 'homeyNotSetUp', failed: 'homeyPresenceFailed', loading: 'homeyLoading' },
+  // The energy needs a permission of its own on the API key too.
+  homeyenergy: { notSetUp: 'homeyNotSetUp', failed: 'homeyEnergyFailed', loading: 'homeyLoading' },
   departures: { notSetUp: 'departuresNotSetUp', failed: 'departuresFailed', loading: 'departuresLoading' },
   // Without a place the widget follows the weather location, and without
   // that the server sends no entry.

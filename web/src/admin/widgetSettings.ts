@@ -45,6 +45,7 @@ export const WIDGETS: Record<string, WidgetInfo> = {
   custom: { label: 'Custom API', category: 'home', description: 'Your own JSON API', icon: 'braces' },
   homey: { label: 'Homey', category: 'home', description: 'Device values from your Homey', icon: 'house' },
   homeypresence: { label: 'Who’s home (Homey)', category: 'home', description: 'Who is home, from your Homey', icon: 'people' },
+  homeyenergy: { label: 'Energy (Homey)', category: 'home', description: 'Power from the grid, solar panels and the home, from your Homey', icon: 'bolt' },
   camera: { label: 'Camera', category: 'home', description: 'A still from a camera at home', icon: 'camera' },
   calendar: { label: 'Calendar', category: 'agenda', description: 'Your next appointments', icon: 'calendar' },
   waste: { label: 'Waste collection', category: 'agenda', description: 'The next waste pickups', icon: 'bin' },

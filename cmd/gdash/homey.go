@@ -33,7 +33,7 @@ const (
 // before there is a widget; the snapshot holds the whole home, also on
 // disk, so a restart does not blank the widgets.
 func (d *dataSources) homeyPushSources() []datahub.Source {
-	keys := []string{display.HomeySnapshotSource, display.HomeySource, display.HomeyUsersSource}
+	keys := []string{display.HomeySnapshotSource, display.HomeySource, display.HomeyUsersSource, display.HomeyEnergySource}
 	sources := make([]datahub.Source, len(keys))
 	for i, key := range keys {
 		sources[i] = datahub.Source{
@@ -87,6 +87,17 @@ func (d *dataSources) homeySources(cfg settings.Sources, dashboards []display.Da
 			Timeout:  homeyTimeout,
 			Version:  d.fingerprint(struct{ Connection, Users any }{*conn, users}),
 			Fetch:    func(ctx context.Context) (any, error) { return d.homey.Presence(ctx, *conn, users) },
+		})
+	}
+	if display.UsesWidget(dashboards, display.HomeyEnergyWidget) {
+		sources = append(sources, datahub.Source{
+			Key:      display.HomeyEnergySource,
+			Interval: homeyInterval,
+			Timeout:  homeyTimeout,
+			Version:  d.fingerprint(*conn),
+			Fetch: func(ctx context.Context) (any, error) {
+				return d.homey.Energy(ctx, *conn, time.Now().Format(time.DateOnly))
+			},
 		})
 	}
 	return sources

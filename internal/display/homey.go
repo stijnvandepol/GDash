@@ -29,6 +29,12 @@ const (
 	// which the server derives from it.
 	HomeySnapshotSource = "homey.snapshot"
 
+	// HomeyEnergySource is the data key of the home's electricity by
+	// Homey's Energy tab (homey.Energy).
+	HomeyEnergySource = "homey.energy"
+
+	// HomeyEnergyWidget is the type of the Energy widget.
+	HomeyEnergyWidget = "homeyenergy"
 	// HomeyPresenceWidget is the type of the Who's home widget.
 	HomeyPresenceWidget = "homeypresence"
 
@@ -58,6 +64,8 @@ var homeyWidget = WidgetType{Source: HomeySource, MinW: 4, MinH: 3, Settings: ma
 var homeyPresenceWidget = WidgetType{Source: HomeyPresenceSource, MinW: 4, MinH: 3, Settings: map[string]Setting{
 	"users": {Kind: SettingHomeyUsers, Min: 1, Max: MaxHomeyUsers, Required: true},
 }}
+
+var homeyEnergyWidget = WidgetType{Source: HomeyEnergySource, MinW: 5, MinH: 4}
 
 // presenceUser is one person a Who's home widget looks for.
 type presenceUser struct {
@@ -110,6 +118,7 @@ func HomeySnapshotData(snapshot homey.Snapshot) (map[string]json.RawMessage, err
 		HomeySnapshotSource: snapshot,
 		HomeySource:         snapshot.States(),
 		HomeyUsersSource:    snapshot.Presence(),
+		HomeyEnergySource:   snapshot.EnergyNow(),
 	} {
 		raw, err := json.Marshal(v)
 		if err != nil {

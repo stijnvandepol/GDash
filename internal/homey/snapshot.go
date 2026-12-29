@@ -27,6 +27,18 @@ var ErrNotSnapshot = errors.New("not a homey snapshot")
 type Snapshot struct {
 	Devices []SnapshotDevice `json:"devices"`
 	Users   []SnapshotUser   `json:"users"`
+	// Energy is nil from a script of before 0.13.0, or when the Homey does
+	// not let a script read it.
+	Energy *SnapshotEnergy `json:"energy,omitempty"`
+}
+
+// SnapshotEnergy is the totals of Homey's live energy report, in watts.
+type SnapshotEnergy struct {
+	GridW    *float64 `json:"gridW"`
+	SolarW   *float64 `json:"solarW"`
+	DevicesW *float64 `json:"devicesW"`
+	// Battery is whether the home has a battery.
+	Battery bool `json:"battery"`
 }
 
 // SnapshotDevice is a device as the script sends it, with the name of its
@@ -61,6 +73,13 @@ type (
 	snapshotIn struct {
 		Devices *[]json.RawMessage `json:"devices"`
 		Users   []json.RawMessage  `json:"users"`
+		Energy  json.RawMessage    `json:"energy"`
+	}
+	energyIn struct {
+		GridW    number `json:"gridW"`
+		SolarW   number `json:"solarW"`
+		DevicesW number `json:"devicesW"`
+		Battery  flag   `json:"battery"`
 	}
 	deviceIn struct {
 		ID        text                       `json:"id"`
@@ -143,6 +162,10 @@ func ParseSnapshot(raw []byte) (Snapshot, error) {
 			ID: id, Name: clip(string(u.Name)), Present: u.Present.value, Asleep: u.Asleep.value,
 		})
 	}
+	var e *energyIn
+	if len(in.Energy) > 0 && json.Unmarshal(in.Energy, &e) == nil && e != nil {
+		out.Energy = &SnapshotEnergy{GridW: e.GridW.pointer(), SolarW: e.SolarW.pointer(), DevicesW: e.DevicesW.pointer(), Battery: e.Battery.value}
+	}
 	return out, nil
 }
 
@@ -223,6 +246,15 @@ func (s Snapshot) UserList() []User {
 		all[u.ID] = apiUser{Name: text(u.Name), Present: &present}
 	}
 	return userList(all)
+}
+
+// EnergyNow returns the power now, like the polled Energy but without the
+// day; it is empty when the script sent none.
+func (s Snapshot) EnergyNow() Energy {
+	if s.Energy == nil {
+		return Energy{}
+	}
+	return energyNow(s.Energy.GridW, s.Energy.SolarW, s.Energy.DevicesW, s.Energy.Battery)
 }
 
 // Presence returns whether each user is home, by ID.

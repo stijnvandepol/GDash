@@ -115,8 +115,19 @@ type number struct {
 }
 
 func (n *number) UnmarshalJSON(b []byte) error {
-	n.set = json.Unmarshal(b, &n.value) == nil
+	n.set = string(b) != "null" && json.Unmarshal(b, &n.value) == nil
+	if !n.set {
+		n.value = 0
+	}
 	return nil
+}
+
+// pointer returns n's value, or nil when there is none.
+func (n number) pointer() *float64 {
+	if !n.set {
+		return nil
+	}
+	return &n.value
 }
 
 // maxDecimals bounds the decimals a screen is asked to show.

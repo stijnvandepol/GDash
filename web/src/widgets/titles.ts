@@ -31,6 +31,7 @@ const FIXED_TITLES: Partial<Record<string, TextKey>> = {
   holidays: 'holidaysTitle',
   moon: 'moonTitle',
   homeypresence: 'whoIsHome',
+  homeyenergy: 'homeyEnergyTitle',
   nowplaying: 'nowPlayingTitle',
   camera: 'cameraTitle',
 };

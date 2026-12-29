@@ -5,6 +5,14 @@ the format follows [Keep a Changelog](https://keepachangelog.com).
 
 ## Unreleased
 
+### Added
+
+- An **Energy (Homey)** widget: the power your home uses, takes from or
+  sends to the grid and gets from its solar panels, now and in total today,
+  as Homey's Energy tab knows it. With an API key it needs the permission to
+  view energy, so make a new key. A Homey Pro (2016–2019) sends the power now
+  with the new HomeyScript under Integrations, Homey.
+
 ## 0.12.3 – 2026-12-29
 
 ### Fixed

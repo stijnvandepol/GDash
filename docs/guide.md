@@ -210,6 +210,7 @@ add calendars and feeds under Integrations, and the photos once you add photos.
 | Home Assistant | Up to eight sensors or switches from Home Assistant |
 | Homey | Up to eight sensors or switches from a Homey Pro; see [Homey](#homey) |
 | Who's home (Homey) | A round badge with initials for each chosen person who is home |
+| Energy (Homey) | The power your home uses, takes from the grid and gets from solar panels, now and today; see [Homey](#homey) |
 | Departures | The next buses, trams, metros and ferries at one stop in the Netherlands |
 | P2000 | What the fire brigade, police and other services are called out for in a safety region or in your places (Netherlands); see [P2000](#p2000) |
 | Fuel prices | The cheapest petrol stations near a place, for one kind of fuel (Netherlands) |
@@ -580,8 +581,9 @@ has no API keys: it sends its data itself with HomeyScript, see
 1. Open the Homey web app at [my.homey.app](https://my.homey.app), choose
    your Homey, then **Settings**, **API Keys**, **New API Key**.
 2. Give it a name, such as GDash, and tick **View devices** and **View
-   zones**. Tick **View users** too if you want a Who's home widget; leave
-   everything else off, so the key cannot change anything.
+   zones**. Tick **View users** too if you want a Who's home widget, and the
+   permission to view energy if you want an Energy widget; leave everything
+   else off, so the key cannot change anything.
 3. Confirm, and copy the key Homey shows. It is shown only once; if you
    lose it, make a new one.
 4. Find the address of your Homey on your network, for example in your
@@ -612,12 +614,27 @@ home it says so. Homey decides who is home, from the location of each
 user's phone. The screens only receive the labels of the people who are
 home: a TV never learns who is away, not even whom the widget looks for.
 
+The **Energy (Homey)** widget shows what Homey's Energy tab knows: the power
+from and to the grid by your smart meter, the power of your solar panels and,
+large, what the home uses (the two together), now and in total today. It needs
+no settings. What Homey does not measure is left out:
+
+- Without a smart meter in Homey it shows the power of the devices that Homey
+  measures instead.
+- With a home battery the use of the home now is left out, as Homey's totals
+  do not say what the battery does at that moment. Today's total does count
+  the battery.
+- A key you made earlier has no permission to view energy. Make a new one and
+  enter it under Integrations, Homey, **Change**.
+
 ### Homey Pro (2016–2019)
 
 A Homey Pro from before 2023, such as the Homey Pro (Early 2019), has no API
 keys, so GDash cannot ask it for anything. HomeyScript can send its data to
 GDash instead, every minute; the Homey and Who's home widgets then work as
-with a newer Homey.
+with a newer Homey, and the Energy widget shows the power now but not today's
+totals, which these models do not keep. A script copied before GDash 0.13.0
+sends no energy: copy it again under Integrations, Homey.
 
 1. On your Homey, install **HomeyScript** from the Homey App Store.
 2. In GDash, under Integrations, Homey, choose **Homey Pro
@@ -632,8 +649,8 @@ with a newer Homey.
    (HomeyScript) with that script.
 
 The Homey card then says when the last data arrived. The script sends every
-device with its values and zone, and every user with whether they are home,
-to `PUT /api/homey/snapshot`; the widget editor finds values and people in
+device with its values and zone, every user with whether they are home, and
+the power from the grid, of solar panels and of the measured devices, to `PUT /api/homey/snapshot`; the widget editor finds values and people in
 the last one. When nothing arrives for three minutes, the Homey widgets mark
 their values as old and keep the last ones; after a restart GDash shows the
 last data it received until the next one arrives. Not every Homey version

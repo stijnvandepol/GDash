@@ -1,4 +1,4 @@
-import type { HomeyCapability } from './api';
+import type { HomeyCapability, SourceStatus } from './api';
 import type { Searchable } from './entities';
 import { TOKEN_PLACEHOLDER } from './customSources';
 import { describeAge } from './status';
@@ -9,7 +9,7 @@ export function snapshotURL(origin: string): string {
 }
 
 /**
- * The HomeyScript that sends a Homey's devices and users to GDash, with url
+ * The HomeyScript that sends a Homey's devices, users and energy to GDash, with url
  * and token filled in. A Homey Pro (Early 2019) may run an older Node.js,
  * so it stays clear of ?. and ??.
  */
@@ -20,7 +20,11 @@ if (!TOKEN || TOKEN === '${TOKEN_PLACEHOLDER}') throw new Error('Put your GDash 
 const devs = await Homey.devices.getDevices(), zones = await Homey.zones.getZones();
 let users = {};
 try { users = await Homey.users.getUsers(); } catch (e) {}
-const out = { at: new Date().toISOString(), devices: [], users: [] };
+const out = { at: new Date().toISOString(), devices: [], users: [], energy: null };
+try {
+  const live = await Homey.energy.getLiveReport({}), watts = (total) => (total && typeof total.W === 'number' ? total.W : null);
+  out.energy = { gridW: watts(live.totalCumulative), solarW: watts(live.totalGenerated), devicesW: watts(live.totalConsumed), battery: Object.values(devs).some((d) => d.class === 'battery') };
+} catch (e) {}
 for (const d of Object.values(devs)) {
   if (!d.capabilitiesObj) continue;
   const caps = {};
@@ -100,4 +104,10 @@ export function capabilityChoices(list: HomeyCapability[]): CapabilityChoice[] {
     zone: c.zone,
     detail: [c.zone, currentValue(c)].filter(Boolean).join(' · '),
   }));
+}
+
+/** The Homey data of the screens to report on: the one that fails, such as for a permission the API key lacks, or else the first. */
+export function homeyStatus(status: Record<string, SourceStatus>): SourceStatus | undefined {
+  const all = ['homey.default', 'homey.users', 'homey.energy'].map((key) => status[key]).filter((s) => s !== undefined);
+  return all.find((s) => s.failing) ?? all[0];
 }
